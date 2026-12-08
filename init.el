@@ -4,6 +4,8 @@
 
 ;;; Code:
 
+;; Уменьшим значение `gc-cons-threshold', которое изменили в early-init.el:
+(setopt gc-cons-threshold (* 800000 10))
 
 ;; Использовать клавиши y и n для подтверждения команд. По умолчанию
 ;; нужно ввести yes или no и нажать Enter.
@@ -20,12 +22,6 @@
   (expand-file-name
     (convert-standard-filename "custom.el")
     user-emacs-directory))
-
-
-;; Загрузим настройки, сделанные через `customize', сразу, чтобы они
-;; не переопределяли параметры из `init.el'.
-(when (file-exists-p custom-file)
-  (load custom-file))
 
 
 (defun init-el-set-font-height ()
@@ -117,57 +113,54 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
     ;; Каталог не существует
     (message (format "Каталог %s не существует." init-el-emacs-source-path))))
 
+
+;; Настраиваем порядок выравнивания для текста слева направо
+;; Это должно увеличить производительность на больших буферах.
+(setq-default
+  bidi-display-reordering 'left-to-right
+  bidi-paragraph-direction 'left-to-right)
+
+
 (setopt
-  completion-ignore-case t ;; Игнорировать регистр при автодополнении
-  create-lockfiles nil ;; Не создавать lock-файлы
-  cursor-in-non-selected-windows nil ;; Отключить курсор в неактивных окнах
-  cursor-type 'bar ;; Курсор в виде вертикальной черты
-  default-input-method "russian-computer" ;; Метод ввода по умолчанию
+  bidi-inhibit-bpa t                                ;; Выключить поддержку двунаправленных текстов
+  case-fold-search t                                ;; Игнорировать регистр при поиске
+  completion-ignore-case t                          ;; Игнорировать регистр при автодополнении
+  create-lockfiles nil                              ;; Не создавать lock-файлы
+  cursor-in-non-selected-windows nil                ;; Отключить курсор в неактивных окнах
+  cursor-type 'bar                                  ;; Курсор в виде вертикальной черты
+  default-input-method "russian-computer"           ;; Метод ввода по умолчанию
   default-transient-input-method "russian-computer" ;; Временный метод ввода
-  delete-by-moving-to-trash t ;; Удалять файлы в Корзину
-  gc-cons-threshold (* 2 gc-cons-threshold) ;; Увеличить в 2 раза размер памяти для сборщика мусора
-  highlight-nonselected-windows nil ;; Не подсвечивать неактивные окна
-  inhibit-compacting-font-caches t ;; Не сжимать шрифты в памяти
-  inhibit-startup-screen t ;; Не показывать приветственный экран
-  initial-scratch-message nil ;; Пустой буфер *scratch*
-  load-prefer-newer t ;; Если есть файл elc, но el новее, загрузить el-файл.
-  major-mode 'text-mode ;; Текстовый режим для новых буферов по умолчанию.
-  read-answer-short t ;; Быстрый ввод ответов на вопросы (не аналог yes-or-no-p
-  read-file-name-completion-ignore-case t ;; Игнорировать регистр при вводе имён файлов
-  read-process-output-max (* 1024 1024) ;; Увеличим чанк чтения для LSP: по умолчанию 65535
-  redisplay-skip-fontification-on-input t ;; Не обновлять буфер, если происходит ввод
-  ring-bell-function 'ignore ;; Отключить звуковое сопровождение событий
-  show-trailing-whitespace t ;; Подсветка висячих пробелов
-  standard-indent 4 ;; Отступ по умолчанию — 4 пробела
-  tab-always-indent 'complete ;; Если можно — выровнять текст, иначе — автодополнение.
-  use-dialog-box nil ;; Диалоговые окна ОС не нужны
-  use-short-answers t ;; Краткие ответы вместо длинных
-  user-full-name "TODO: вписать своё имя" ;; Имя пользователя
-  user-mail-address "TODO: вписать свой email" ;; Адрес электронной почты
-  vc-follow-symlinks t ;; Переходить по ссылкам без лишних вопросов
-  visible-bell t) ;; Мигать буфером при переходе в него
+  delete-by-moving-to-trash t                       ;; Удалять файлы в Корзину
+  highlight-nonselected-windows nil                 ;; Не подсвечивать неактивные окна
+  inhibit-compacting-font-caches t                  ;; Не сжимать шрифты в памяти
+  inhibit-startup-screen t                          ;; Не показывать приветственный экран
+  initial-scratch-message nil                       ;; Пустой буфер *scratch*
+  load-prefer-newer t                               ;; Если есть файл elc, но el новее, загрузить el-файл.
+  major-mode 'text-mode                             ;; Текстовый режим для новых буферов по умолчанию.
+  read-answer-short t                               ;; Быстрый ввод ответов на вопросы (не аналог yes-or-no-p)
+  read-file-name-completion-ignore-case t           ;; Игнорировать регистр при вводе имён файлов
+  redisplay-skip-fontification-on-input t           ;; Не обновлять буфер, если происходит ввод
+  ring-bell-function 'ignore                        ;; Отключить звуковое сопровождение событий
+  show-trailing-whitespace t                        ;; Подсветка висячих пробелов
+  standard-indent 4                                 ;; Отступ по умолчанию — 4 пробела
+  tab-always-indent 'complete                       ;; Если можно — выровнять текст, иначе — автодополнение
+  use-dialog-box nil                                ;; Диалоговые окна ОС не нужны
+  use-short-answers t                               ;; Краткие ответы вместо длинных
+  user-full-name "TODO: вписать своё имя"           ;; Имя пользователя
+  user-mail-address "TODO: вписать свой email"      ;; Адрес электронной почты
+  vc-follow-symlinks t                              ;; В VCS переходить по ссылкам без лишних вопросов
+  visible-bell t)                                   ;; Мигать буфером при переходе в него
 
 
-(defun init-kill-scratch ()
-  "Закрыть буфер *scratch* при запуске редактора или подключении клиента."
+(defun init-kill-scratch (&optional FRAME)
+  "Закрыть буфер *scratch* при запуске редактора или подключении клиента.
+Переменная FRAME нужна для корректного вызова функции в серверном режиме."
   (when (get-buffer "*scratch*")
     (kill-buffer "*scratch*")))
 ;; Закрываем буфер *scratch* при инициализации в обычном режиме
 (add-hook 'after-init-hook 'init-kill-scratch)
 ;; Закрываем буфер *scratch* при подключении к серверу Emacs
 (add-hook 'server-after-make-frame-hook 'init-kill-scratch)
-
-(when (fboundp 'menu-bar-mode)
-  (setopt menu-bar-mode nil)) ;; Выключить отображение меню
-
-(when (fboundp 'scroll-bar-mode)
-  (setopt scroll-bar-mode nil)) ;; Отключить полосы прокрутки
-
-(when (fboundp 'tool-bar-mode)
-  (setopt tool-bar-mode nil)) ;; Выключить отображение панели инструментов
-
-(when (fboundp 'tooltip-mode)
-  (tooltip-mode nil)) ;; Отключить вывод всплывающих подсказок в GUI
 
 
 ;; Отключим некоторые привязки клавиш по умолчанию
@@ -183,37 +176,25 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 (keymap-global-set "C-<next>" 'next-buffer)
 (keymap-global-set "C-<prior>" 'previous-buffer)
 
-;; Закрыть буфер по нажатию [C-x k]
-(keymap-global-set "C-x k" (lambda() (interactive) (kill-buffer (current-buffer))))
 
-
-;; 📦 PACKAGE
-;; Этот встроенный пакет отвечает за управление другими пакетами.
+;; Настроим архивы:
 (require 'package)
 (add-to-list 'package-archives '("gnu" . "https://elpa.gnu.org/packages/") t)
-(add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
-(add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/") t)
 (add-to-list 'package-archives '("nongnu" . "https://elpa.nongnu.org/nongnu/") t)
-(package-initialize)
+;; Эти два архива лучше не использовать, пакеты в них часто бывают сломаны
+;; (add-to-list 'package-archives '("melpa" . "https://melpa.org/packages/") t)
+;; (add-to-list 'package-archives '("melpa-stable" . "https://stable.melpa.org/packages/") t)
+(setopt package-archive-priorities ;; Приоритеты архивов: чем выше, тем лучше.
+  '(
+     ("gnu" . 3)
+     ("nongnu" . 2)
+     ;; Раскомментируйте, если будете использовать MELPA или MELPA Stable
+     ;; ("melpa-stable" . 1)
+     ;; ("melpa" . 0)
+     )
+  package-native-compile t ;; Компиляция пакетов в нативный код при установке
+  package-vc-register-as-project nil) ;; Не регистрировать как проекты пакеты, установленные с помощью VCS
 
-(setopt package-archive-priorities
-  '(("gnu" . 40)
-     ("nongnu" . 30)
-     ("melpa-stable" . 20)
-     ("melpa" . 10)))
-
-(defun init-el-check-archive-contents ()
-  "Проверим состояние кеша пакетов. Если его нет, то обновим его."
-  (unless package-archive-contents
-    (package-refresh-contents)))
-
-(init-el-check-archive-contents)
-
-;; Этот пакет решает проблему проверки цифровых подписей пакетов.
-(unless (package-installed-p 'gnu-elpa-keyring-update)
-  (progn
-    (message "Обновление ключей для проверки цифровой подписи.")
-    (package-install 'gnu-elpa-keyring-update t)))
 
 ;; Пакет `use-package' должен быть установлен, но на всякий случай
 ;; проверим
@@ -267,9 +248,9 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 ;; Пакет для редактирования конфигурационных файлов INI/CONF.
 (use-package conf-mode
   :mode
-  ("\\.env\\'"
-    "\\.flake8\\'"
-    "\\.pylintrc\\'"))
+  ("\\.env\\'" . conf-mode)
+  ("\\.flake8\\'" . conf-mode)
+  ("\\.pylintrc\\'" . conf-mode))
 
 
 ;; 📦 CUSTOM
@@ -303,15 +284,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   ;; Сохраняем рабочий стол при закрытии фрейма
   (add-to-list 'delete-frame-functions 'desktop-save)
   ;; Не сохраняем буферы Dired
-  (add-to-list 'desktop-modes-not-to-save 'dired-mode)
-  :hook
-  ;; Загружаем состояние при запуске в обычном режиме
-  (after-init . desktop-read)
-  ;; Загружаем состояние при запуске в режиме сервера
-  (server-after-make-frame . desktop-read)
-  ;; Сохраняем настройки при завершении работы
-  (kill-emacs . (lambda () (desktop-save user-emacs-directory t)))
-  (server-done . desktop-save))
+  (add-to-list 'desktop-modes-not-to-save 'dired-mode))
 
 
 ;; 📦 DIRED
@@ -334,9 +307,9 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 (use-package display-line-numbers
   :hook
   ((c-mode
-     conf-mode
-     emacs-lisp-mode
-     html-mode) . display-line-numbers-mode))
+    conf-mode
+    lisp-data-mode
+    sgml-mode) . display-line-numbers-mode))
 
 
 ;; 📦 ELECTRIC-INDENT MODE
@@ -344,7 +317,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 ;; Добавляйте режимы осторожно.
 (use-package electric
   :hook
-  ((emacs-lisp-mode) . electric-indent-local-mode))
+  (lisp-data-mode . electric-indent-local-mode))
 
 
 ;; 📦 ELEC-PAIR MODE
@@ -357,18 +330,16 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   (add-to-list 'electric-pair-pairs '(?\[ . ?\])) ;; []
   (add-to-list 'electric-pair-pairs '(?{ . ?}))   ;; {}
   (add-to-list 'electric-pair-pairs '(?« . ?»))   ;; «»
-  (add-to-list 'electric-pair-pairs '(?‘ . ’?))   ;; ‘’
-  (add-to-list 'electric-pair-pairs '(?‚ . ‘?))   ;; ‚‘
-  (add-to-list 'electric-pair-pairs '(?“ . ”?))   ;; “”)
-  :hook
+  (add-to-list 'electric-pair-pairs '(?‘ . ?’))   ;; ‘’
+  (add-to-list 'electric-pair-pairs '(?‚ . ?‘))   ;; ‚‘
+  (add-to-list 'electric-pair-pairs '(?“ . ?”))   ;; “”)
+  :hook ;; Режим будем включать выборочно
   ((conf-mode
-     emacs-lisp-data-mode
-     emacs-lisp-mode
-     lisp-data-mode
-     nxml-mode
-     org-mode
-     ruby-mode
-     tex-mode) . electric-pair-local-mode))
+    lisp-data-mode
+    nxml-mode
+    org-mode
+    ruby-base-mode
+    tex-mode) . electric-pair-local-mode))
 
 
 ;; 📦 FACE-REMAP
@@ -377,7 +348,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   :custom
   ;; Изменим шаг увеличения масштаба: будем добавлять или убирать по
   ;; 10%. По умолчанию — 20.
-  (setq text-scale-mode-step 1.1 "Шаг увеличения масштаба"))
+  (text-scale-mode-step 1.1 "Шаг увеличения масштаба"))
 
 
 ;; 📦 FILES
@@ -397,7 +368,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 ;; Отображение рекомендуемой границы символов.
 (use-package display-fill-column-indicator
   :hook
-  ((emacs-lisp-mode) . display-fill-column-indicator-mode))
+  (lisp-data-mode . display-fill-column-indicator-mode))
 
 
 ;; 📦 FLYMAKE
@@ -408,8 +379,8 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
           ("M-n" . flymake-goto-next-error)
           ;; Перейти к предыдущей ошибке
           ("M-p" . flymake-goto-prev-error))
-  :hook ((emacs-mode
-           wisent-grammar-mode) . flymake-mode))
+  :hook
+  (lisp-data-mode . flymake-mode))
 
 
 ;; 📦 FLYSPELL-MODE
@@ -427,8 +398,8 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
                            ;; Ничего не установлено
                            (t nil)))
     :hook
-    ((text-mode . flyspell-mode)
-      (emacs-lisp-mode . flyspell-prog-mode))))
+    (text-mode . flyspell-mode)
+    (lisp-data-mode . flyspell-prog-mode)))
 
 
 ;; 📦 FRAME
@@ -452,9 +423,9 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 ;; Возможны варианты (зависит от основного режима).
 (use-package goto-addr
   :hook
-  ((emacs-lisp-mode
-     html-mode
-     rst-mode) . goto-address-mode))
+  ((lisp-data-mode
+    sgml-mode
+    rst-mode) . goto-address-mode))
 
 
 ;; 📦 IBUFFER
@@ -463,21 +434,21 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 (use-package ibuffer
   :custom
   (ibuffer-formats '((mark      ;; Отметка
-                       modified  ;; Буфер изменён?
-                       read-only ;; Только чтение?
-                       locked    ;; Заблокирован?
-                       " "
-                       (name 35 45 :left :elide) ;; Имя буфера: от 30 до 40 знаков
-                       " "
-                       (mode 8 -1 :left)         ;; Активный режим: от 8 знаков по умолчанию, при необходимости увеличить
-                       " "
-                       filename-and-process)     ;; Имя файла и процесс
+                      modified  ;; Буфер изменён?
+                      read-only ;; Только чтение?
+                      locked    ;; Заблокирован?
+                      " "
+                      (name 35 45 :left :elide) ;; Имя буфера: от 30 до 40 знаков
+                      " "
+                      (mode 8 -1 :left)         ;; Активный режим: от 8 знаков по умолчанию, при необходимости увеличить
+                      " "
+                      filename-and-process)     ;; Имя файла и процесс
                       ;; Сокращённый формат
                       (mark      ;; Отметка?
-                        " "
-                        (name 35 -1) ;; Имя буфера: 32 знака, при необходимости — расширить на сколько нужно
-                        " "
-                        filename)))  ;; Имя файла
+                       " "
+                       (name 35 -1) ;; Имя буфера: 32 знака, при необходимости — расширить на сколько нужно
+                       " "
+                       filename)))  ;; Имя файла
   (ibuffer-default-sorting-mode 'filename/process "Сортировать файлы по имени / процессу")
   (ibuffer-display-summary nil "Не показывать строку ИТОГО")
   (ibuffer-eliding-string "…" "Если строка не уместилась, показать этот символ")
@@ -486,8 +457,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   (ibuffer-truncate-lines nil "Не обкусывать длинные строки")
   (ibuffer-use-other-window t "Открывать буфер *Ibuffer* в отдельном окне")
   :init
-  ;; Теперь при нажатии [C-x C-b] будет не просто список буферов, а
-  ;; IBuffer.
+  ;; Теперь при нажатии [C-x C-b] будет не просто список буферов, а IBuffer.
   (defalias 'list-buffers 'ibuffer "Замена стандартной функции на ibuffer."))
 
 
@@ -517,7 +487,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   (use-package pixel-scroll
     :config
     (pixel-scroll-mode t)
-    (pixel-scroll-precision-mode)))
+    (pixel-scroll-precision-mode t)))
 
 
 ;; 📦 PROJECT
@@ -533,7 +503,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 ;; [C-x p s] — Shell в текущем проекте.
 ;; [C-x p e] — EShell в текущем проекте.
 (use-package project
-  :pin "gnu"
+  :pin gnu
   :ensure t
   :init
   (unless (alist-get 'project package-alist)
@@ -552,10 +522,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 ;; 📦 REPEAT-MODE
 ;; Этот пакет упрощает ввод некоторых команд.
 (use-package repeat
-  :config
-  (repeat-mode t)
-  :hook
-  (text-mode . repeat-mode))
+  :config (repeat-mode t))
 
 
 ;; 📦 RST-MODE
@@ -570,20 +537,17 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   (rst-indent-width 3)
   ;; На сайте docutils написано, что правильно вот так:
   (rst-preferred-adornments '((?# over-and-under 1)
-                               (?* over-and-under 1)
-                               (?= simple 0)
-                               (?- simple 0)
-                               (?^ simple 0)
-                               (?\" simple 0)))
+                              (?* over-and-under 1)
+                              (?= simple 0)
+                              (?- simple 0)
+                              (?^ simple 0)
+                              (?\" simple 0)))
   (rst-toc-indent 3))
 
 
 ;; 📦 RUBY-TS-MODE
 ;; Встроенный пакет для работы с Ruby.
-(use-package ruby-ts-mode
-  :mode
-  ("\\.rb\\'"
-    "Vagrantfile\\'"))
+(use-package ruby-ts-mode)
 
 
 ;; 📦 RUST-MODE
@@ -593,8 +557,8 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   :mode ("\\.rs\\'" . rust-mode)
   :custom
   (rust-format-on-save t "Автоматическое форматирование буфера при сохранении.")
-  :config
-  (add-hook 'rust-mode-hook (lambda () (setq indent-tabs-mode nil))))
+  :hook
+  (rust-mode . (lambda () (setq indent-tabs-mode nil))))
 
 
 ;; 📦 SAVEPLACE
@@ -610,11 +574,7 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
 ;; 📦 SAVEHIST
 ;; Встроенный пакет для запоминания истории команд
 (use-package savehist
-  :hook
-  (server-done . savehist-save)
-  (kill-emacs . savehist-save)
   :config
-  (add-to-list 'delete-frame-functions 'savehist-save)
   (add-to-list 'savehist-additional-variables 'compile-history)
   (add-to-list 'savehist-additional-variables 'regexp-search-ring)
   (add-to-list 'savehist-additional-variables 'search-ring)
@@ -658,10 +618,9 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   (:map global-map
     ("C-z" . undo)) ;; Отмена на Ctrl+Z
   :hook
-  (compilation-mode . visual-line-mode)
-  (markdown-mode . visual-line-mode)
-  (messages-buffer-mode . visual-line-mode)
-  (text-mode . visual-line-mode))
+  ((compilation-mode
+    messages-buffer-mode
+    text-mode) . visual-line-mode))
 
 
 ;; 📦 TAB-BAR-MODE
@@ -691,15 +650,15 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   :custom
   (whitespace-display-mappings ;; Отображение нечитаемых символов
     '((space-mark   ?\    [?\xB7]     [?.])        ;; Пробел
-       (space-mark   ?\xA0 [?\xA4]     [?_])        ;; Неразрывный пробел
-       (newline-mark ?\n   [?¶ ?\n]    [?$ ?\n])    ;; Конец строки
-       (tab-mark     ?\t   [?\xBB ?\t] [?\\ ?\t]))) ;; TAB
+      (space-mark   ?\xA0 [?\xA4]     [?_])        ;; Неразрывный пробел
+      (newline-mark ?\n   [?¶ ?\n]    [?$ ?\n])    ;; Конец строки
+      (tab-mark     ?\t   [?\xBB ?\t] [?\\ ?\t]))) ;; TAB
   (whitespace-line-column 1000 "По умолчанию подсвечиваются длинные строки. Не надо этого делать.")
   :hook
-  ((emacs-lisp-mode
-     sh-mode
-     sql-mode
-     tex-mode) . whitespace-mode))
+  ((lisp-data-mode
+    sh-base-mode
+    sql-mode
+    tex-mode) . whitespace-mode))
 
 
 ;; 📦 WHICH-KEY MODE
@@ -756,10 +715,11 @@ XLFD: https://www.x.org/releases/X11R7.7/doc/xorg-docs/xlfd/xlfd.html"
   (nxml-child-indent 4 "Выравнивание дочерних элементов")
   (nxml-slash-auto-complete-flag t "Закрывать теги по вводу /")
   :mode
-  ("\\.pom\\'"
-    "\\.xml\\'"))
+  ("\\.pom\\'" . nxml-mode)
+  ("\\.xml\\'" . nxml-mode))
 
+;; Загрузка стандартной темы `deeper-blue'.
 (load-theme 'deeper-blue)
 
-(provide 'init.el)
+(provide 'init)
 ;;; init.el ends here
